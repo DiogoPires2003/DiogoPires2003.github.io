@@ -34,7 +34,7 @@ jobs:
       - name: Build with Astro
         run: npm run build
         env:
-          PUBLIC_API_URL: https://portfolio-api.onrender.com
+          PUBLIC_API_URL: https://portfolio-api-5py5.onrender.com
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
