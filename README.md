@@ -29,6 +29,7 @@ on GitHub Pages at [diogopires2003.github.io](https://diogopires2003.github.io).
 ├── src/
 │   ├── assets/
 │   │   └── profile.jpg             # Profile photo (processed by Astro's Image component)
+│   ├── estudios/                   # Private study calendar at /estudios/ (vanilla TS, talks to portfolio-api)
 │   ├── hexterra/                   # Hexterra, the 3D board game at /hexterra/
 │   │   ├── core/                   # Rules, board graph and bots: plain TS, no Three.js, unit-tested
 │   │   ├── net/                    # Sessions: local hot-seat, online rooms through the portfolio-api WebSocket relay
@@ -41,6 +42,7 @@ on GitHub Pages at [diogopires2003.github.io](https://diogopires2003.github.io).
 │   └── pages/
 │       ├── index.astro             # Home — hero, about, highlights, tech stack
 │       ├── hexterra/index.astro    # Full-screen game page (no shared Layout)
+│       ├── estudios/index.astro    # Study calendar (no shared Layout, unlinked, noindex)
 │       ├── skills.astro            # Technical stack table
 │       ├── experience.astro        # Work experience
 │       ├── academic.astro          # Education & certifications timeline
@@ -85,6 +87,12 @@ The site reads the backend URL from `PUBLIC_API_URL`:
   `.env.example`) and run `portfolio-api` locally.
 - Production: set in the `env:` of the build step in
   `.github/workflows/deploy.yml`, pointing at the Render service.
+
+`/estudios/` is a private, single-user study calendar (practicals, exams,
+deadlines) on the same backend. It isn't linked from the site and carries
+`noindex`; it asks for the password configured in `portfolio-api`
+(`ESTUDIOS_PASSWORD_HASH`), keeps the returned token in `localStorage` and
+shows dates in `Europe/Madrid`.
 
 Render's free plan sleeps after 15 minutes without traffic and takes about a
 minute to wake up: `/hexterra/` pings `/healthz` on load to start waking it,
