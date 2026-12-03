@@ -8,11 +8,11 @@ const SOURCE = "https://github.com/DiogoPires2003/DiogoPires2003.github.io/tree/
 const facts = [
     { label: "Type", value: "3D strategy game" },
     { label: "Players", value: "1–4 · online rooms" },
-    { label: "Stack", value: "Three.js · TypeScript" },
+    { label: "Stack", value: "Three.js · TypeScript · Spring Boot" },
     { label: "Status", value: "Playable" },
 ];
 
-const tags = ["Three.js", "TypeScript", "WebRTC", "Web Audio", "Vitest", "Astro"];
+const tags = ["Three.js", "TypeScript", "WebSocket", "Spring Boot", "Web Audio", "Vitest"];
 ---
 
 <Layout title="Diogo Pires | Projects" description="Projects by Diogo Pires, starting with Hexterra, a 3D turn-based strategy game in the browser.">
@@ -35,10 +35,10 @@ const tags = ["Three.js", "TypeScript", "WebRTC", "Web Audio", "Vitest", "Astro"
                 reaches ten points.
             </p>
             <p class="reveal-up max-w-xl text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed mb-6" style="--i:1">
-                A tested rules engine with bots, online rooms by code over
-                peer-to-peer WebRTC, physically based rendering with a reflective
-                ocean, a guided tutorial and a generative soundtrack synthesised
-                in Web Audio. No backend: it ships as static files on this site.
+                A tested rules engine with bots, online rooms by code through a
+                Spring Boot WebSocket relay that survives host reloads, physically
+                based rendering with a reflective ocean, a guided tutorial and a
+                generative soundtrack synthesised in Web Audio.
             </p>
             <ul class="reveal-up flex flex-wrap gap-2 mb-8 font-mono text-[11px] uppercase tracking-widest" style="--i:2" aria-label="Built with">
                 {tags.map((t) => <li class="px-2.5 py-1 border border-neutral-400 dark:border-neutral-600">{t}</li>)}
