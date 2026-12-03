@@ -117,6 +117,7 @@ export class Hud {
             </div>
             <div class="modal-wrap" data-modal hidden></div>
             <div class="toast" data-toast></div>
+            <div class="relay-notice" data-notice role="status" hidden></div>
             <div class="floaters" data-floaters></div>`;
         root.addEventListener("click", (e) => this.onClick(e));
         root.addEventListener("input", (e) => this.onInput(e));
@@ -267,7 +268,8 @@ export class Hud {
     }
 
     private roomBody(v: View) {
-        if (v.status === "connecting") return `<p class="hint-text">Conectando…</p>`;
+        // if (v.status === "connecting") return `<p class="hint-text">Conectando…</p>`;
+        if (v.status === "connecting") return `<p class="hint-text">Conectando con el servidor… la primera vez puede tardar hasta un minuto.</p><button class="link" data-leave>Cancelar</button>`;
         if (v.status === "error") return `<p class="hint-text">No se pudo conectar.</p><button class="btn ghost" data-leave>Volver</button>`;
         const isHost = v.role === "host";
         const link = `${location.origin}${location.pathname}?sala=${v.room}`;
@@ -311,6 +313,9 @@ export class Hud {
         const prev = this.view;
         this.view = v;
         if (v.error) this.toast(v.error);
+        const notice = this.$("[data-notice]");
+        notice.hidden = !v.notice;
+        notice.textContent = v.notice ?? "";
         const playing = !!v.state;
         this.$("[data-lobby]").hidden = playing;
         this.$("[data-game]").hidden = !playing;

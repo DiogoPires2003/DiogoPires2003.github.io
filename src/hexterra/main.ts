@@ -13,7 +13,8 @@ import {
 } from "./core/game";
 import { randomSeed } from "./core/rng";
 import { RESOURCE_PITCH, Sound } from "./audio/sound";
-import { GuestSession, HostSession, LocalSession, normaliseRoomCode, type Session, type View } from "./net/session";
+import { GuestSession, HostSession, LocalSession, normaliseRoomCode, savedHostToken, type Session, type View } from "./net/session";
+import { wakeBackend } from "./net/transport";
 import { prefersReducedMotion } from "./render/anim";
 import { loadAssets } from "./render/assets";
 import { BoardView, COAST_RADIUS, ISLAND_CENTERS, ISLAND_EXTENT } from "./render/boardView";
@@ -37,6 +38,7 @@ function seedFromUrl(): number {
 const planetName = (seed: number) => `${PLANET_NAMES[seed % PLANET_NAMES.length]} ${(seed % 900) + 100}`;
 
 export async function startHexterra(root: HTMLElement) {
+    wakeBackend();
     const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
     const canvas = $<HTMLCanvasElement>("canvas")!;
     const bootBar = $("[data-boot-progress]");
@@ -158,6 +160,7 @@ export async function startHexterra(root: HTMLElement) {
             mode = null;
             table.setMarkers(null);
             hud.render({ state: null, me: null, seats: [], room: null, role: "local", status: "lobby" });
+            setRoomInUrl(null);
             hud.showMenu();
             showBoard(previewSeed, true);
         },
@@ -265,6 +268,7 @@ export async function startHexterra(root: HTMLElement) {
     let wasMyTurn = false;
     function onView(v: View) {
         view = v;
+        if (v.role !== "local" && v.room) setRoomInUrl(v.room);
         const s = v.state;
         if (v.error) sound.play("error");
         const myTurn = !!s && v.me !== null && s.current === v.me && s.phase !== "over" && (s.step === "roll" || s.step === "setupColony");
@@ -495,8 +499,29 @@ export async function startHexterra(root: HTMLElement) {
     }
     root.dataset.phase = "play";
 
-    // Arriving through an invite link goes straight to the join tab.
-    if (new URLSearchParams(location.search).has("sala")) $<HTMLButtonElement>('[data-tab="join"]')?.click();
+    // Arriving through an invite link goes straight to the join tab, unless
+    // this browser created that room: then the host takes it back.
+    // if (new URLSearchParams(location.search).has("sala")) $<HTMLButtonElement>('[data-tab="join"]')?.click();
+    const sala = new URLSearchParams(location.search).get("sala");
+    if (sala && savedHostToken(normaliseRoomCode(sala))) open(new HostSession(savedName() || "Anfitrión", normaliseRoomCode(sala)));
+    else if (sala !== null) $<HTMLButtonElement>('[data-tab="join"]')?.click();
+}
+
+/** Keeps `?sala=CODE` in the address bar while in a room, so a reload gets back in. */
+function setRoomInUrl(room: string | null) {
+    const url = new URL(location.href);
+    if ((url.searchParams.get("sala") ?? null) === room) return;
+    if (room) url.searchParams.set("sala", room);
+    else url.searchParams.delete("sala");
+    history.replaceState(history.state, "", url);
+}
+
+function savedName() {
+    try {
+        return localStorage.getItem("hexterra:name") ?? "";
+    } catch {
+        return "";
+    }
 }
 
 /** The two speaker toggles in the corner: music and effects, remembered. */
