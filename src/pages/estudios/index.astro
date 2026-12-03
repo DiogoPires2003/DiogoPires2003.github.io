@@ -1,0 +1,239 @@
+---
+// Private study calendar: not linked from the site and kept out of search
+// engines. It talks to portfolio-api with a password-issued token.
+import "../../styles/global.css";
+---
+
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>Estudios | Diogo Pires</title>
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+            rel="stylesheet"
+        />
+        <script is:inline>
+            (function () {
+                var stored = null;
+                try {
+                    stored = localStorage.getItem("theme");
+                } catch (e) {}
+                var dark = stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+                document.documentElement.classList.toggle("dark", dark);
+            })();
+        </script>
+    </head>
+    <body class="bg-paper font-sans text-ink antialiased dark:bg-ink dark:text-paper">
+        <main class="estudios mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12" data-estudios>
+            <div data-app></div>
+            <dialog data-dialog class="estudios-dialog"></dialog>
+        </main>
+        <script>
+            import { startEstudios } from "../../estudios/main";
+
+            const root = document.querySelector<HTMLElement>("[data-estudios]");
+            if (root) startEstudios(root);
+        </script>
+    </body>
+</html>
+
+<style is:global>
+    html,
+    body {
+        height: auto;
+        overflow: auto;
+    }
+    .estudios {
+        --line: #d4d4d4;
+        --muted: #737373;
+        --surface: #ffffff;
+    }
+    .dark .estudios {
+        --line: #404040;
+        --muted: #a3a3a3;
+        --surface: #0a0a0a;
+    }
+    .estudios .btn,
+    .estudios .tab {
+        border: 1px solid var(--line);
+        padding: 0.4rem 0.8rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        transition:
+            background-color var(--duration-fast) var(--ease-out),
+            color var(--duration-fast) var(--ease-out);
+    }
+    .estudios .tab + .tab {
+        border-left: 0;
+    }
+    .estudios .tab[aria-pressed="true"],
+    .estudios .btn-primary {
+        background: var(--inv-bg);
+        color: var(--inv-fg);
+        border-color: var(--inv-bg);
+    }
+    .estudios .btn-danger {
+        color: var(--accent-text);
+    }
+    .estudios .btn:disabled {
+        opacity: 0.5;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .estudios .btn:not(.btn-primary):hover,
+        .estudios .tab:not([aria-pressed="true"]):hover {
+            background: var(--hover-tint);
+        }
+    }
+    .estudios .field {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--line);
+        background: transparent;
+        padding: 0.5rem 0.65rem;
+        font-family: Archivo, sans-serif;
+        font-size: 0.95rem;
+        text-transform: none;
+        letter-spacing: normal;
+        color: inherit;
+    }
+    .estudios select.field option {
+        background: var(--surface);
+    }
+    .estudios .lbl {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+    }
+    .estudios .lbl-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        align-self: end;
+        padding-bottom: 0.6rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+    }
+    .estudios .lbl-check input {
+        accent-color: var(--accent);
+    }
+    .estudios .lbl .field {
+        color: #0a0a0a;
+    }
+    .dark .estudios .lbl .field {
+        color: #ffffff;
+    }
+    .estudios .swatch {
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 1px solid var(--line);
+        background: transparent;
+        padding: 2px;
+    }
+    .estudios .day {
+        min-height: 7rem;
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 0.35rem;
+        cursor: pointer;
+        min-width: 0;
+    }
+    .estudios .day-week {
+        min-height: 10rem;
+    }
+    .estudios .day-out {
+        color: var(--muted);
+        background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--line) 35%, transparent) 6px 7px);
+    }
+    .estudios .day-n {
+        display: inline-grid;
+        place-items: center;
+        min-width: 1.6rem;
+        height: 1.6rem;
+        margin-bottom: 0.25rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+    }
+    .estudios .day-today {
+        background: var(--accent);
+        color: #fff;
+    }
+    .estudios .ev {
+        display: flex;
+        align-items: baseline;
+        gap: 0.35rem;
+        width: 100%;
+        min-width: 0;
+        border-left: 3px solid var(--c);
+        background: color-mix(in srgb, var(--c) 14%, transparent);
+        padding: 0.2rem 0.4rem;
+        text-align: left;
+        font-size: 0.8rem;
+        line-height: 1.3;
+    }
+    .estudios .ev-tag {
+        flex: none;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.6rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    .estudios .ev-time {
+        flex: none;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--muted);
+    }
+    .estudios .ev-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .estudios .ev-done {
+        opacity: 0.45;
+    }
+    .estudios .ev-done .ev-title {
+        text-decoration: line-through;
+    }
+    .estudios-dialog {
+        width: min(34rem, calc(100% - 2rem));
+        margin: auto;
+        padding: 0;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: inherit;
+    }
+    .estudios-dialog::backdrop {
+        background: rgb(0 0 0 / 0.45);
+    }
+    @media (max-width: 640px) {
+        .estudios .day:not(.day-week) {
+            min-height: 4.5rem;
+            padding: 0.2rem;
+        }
+        .estudios .day:not(.day-week) .ev-tag,
+        .estudios .day:not(.day-week) .ev-time {
+            display: none;
+        }
+        .estudios .day:not(.day-week) .ev {
+            font-size: 0.65rem;
+            padding: 0.1rem 0.25rem;
+        }
+    }
+</style>
