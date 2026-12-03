@@ -31,7 +31,7 @@ on GitHub Pages at [diogopires2003.github.io](https://diogopires2003.github.io).
 │   │   └── profile.jpg             # Profile photo (processed by Astro's Image component)
 │   ├── hexterra/                   # Hexterra, the 3D board game at /hexterra/
 │   │   ├── core/                   # Rules, board graph and bots: plain TS, no Three.js, unit-tested
-│   │   ├── net/                    # Sessions: local hot-seat, online rooms over WebRTC (PeerJS)
+│   │   ├── net/                    # Sessions: local hot-seat, online rooms through the portfolio-api WebSocket relay
 │   │   ├── ui/                     # Main menu, tutorial coach, game HUD (DOM)
 │   │   ├── audio/                  # Synthesised music and sound effects (Web Audio)
 │   │   ├── render/                 # Three.js: HDRI lighting, ocean, sculpted tiles, props, pieces
@@ -62,12 +62,33 @@ All commands run from the project root:
 | `npm run build`        | Build the production site to `./dist/`        |
 | `npm test`             | Run the Hexterra rule tests (Vitest)          |
 
-Hexterra takes `?seed=<n>` to deal a given board and `?sala=<CODE>` to open
-the join screen for an online room. Online play is peer-to-peer: PeerJS's
-public broker only brokers the handshake, so the static site needs no server. Its HDRI and PBR textures live in
-`public/hexterra/` (CC0, Poly Haven; see `CREDITS.md` there).
 | `npm run preview`      | Preview the production build locally          |
 | `npm run astro ...`    | Run Astro CLI commands (e.g. `astro check`)   |
+
+Hexterra takes `?seed=<n>` to deal a given board and `?sala=<CODE>` to open
+the join screen for an online room. Its HDRI and PBR textures live in
+`public/hexterra/` (CC0, Poly Haven; see `CREDITS.md` there).
+
+## Backend (`portfolio-api`)
+
+Online play in Hexterra goes through a WebSocket relay in
+[`portfolio-api`](https://github.com/diogopires2003/portfolio-api) (Spring Boot on
+Render, Postgres on Neon). The relay only forwards messages: the host's browser
+still runs the rules and the bots, and sends each guest its redacted state. It
+also keeps the host's last snapshot, so a reload (or a Render restart) doesn't
+lose the game: the host's browser keeps the room's secret token in
+`localStorage` and resumes the room from `?sala=<CODE>`.
+
+The site reads the backend URL from `PUBLIC_API_URL`:
+
+- Local: create a `.env` file with `PUBLIC_API_URL=http://localhost:8080` (see
+  `.env.example`) and run `portfolio-api` locally.
+- Production: set in the `env:` of the build step in
+  `.github/workflows/deploy.yml`, pointing at the Render service.
+
+Render's free plan sleeps after 15 minutes without traffic and takes about a
+minute to wake up: `/hexterra/` pings `/healthz` on load to start waking it,
+and the online lobby says so while it connects.
 
 ## Deployment
 

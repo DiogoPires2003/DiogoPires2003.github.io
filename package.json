@@ -15,7 +15,6 @@
     "cobe": "^2.0.1",
     "motion": "^13.4.0",
     "number-flow": "^0.6.2",
-    "peerjs": "^1.5.5",
     "tailwindcss": "^4.3.3",
     "three": "^0.186.1",
     "torph": "^0.1.3"

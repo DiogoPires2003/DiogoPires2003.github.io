@@ -1284,6 +1284,24 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         opacity: 1;
         transform: none;
     }
+    .hx .relay-notice {
+        position: absolute;
+        left: 50%;
+        top: calc(max(18px, env(safe-area-inset-top)) + 64px);
+        translate: -50% 0;
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: var(--panel-solid);
+        border: 1px solid var(--line);
+        font-size: 13px;
+        pointer-events: none;
+        z-index: 6;
+        max-width: calc(100% - 32px);
+        text-align: center;
+    }
+    .hx .relay-notice[hidden] {
+        display: none;
+    }
     .hx .floaters {
         position: absolute;
         inset: 0;
