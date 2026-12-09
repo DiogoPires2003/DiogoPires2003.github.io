@@ -269,7 +269,7 @@ export class Hud {
 
     private roomBody(v: View) {
         // if (v.status === "connecting") return `<p class="hint-text">Conectando…</p>`;
-        if (v.status === "connecting") return `<p class="hint-text">Conectando con el servidor… la primera vez puede tardar hasta un minuto.</p><button class="link" data-leave>Cancelar</button>`;
+        if (v.status === "connecting") return `<p class="hint-text">Conectando con el servidor…</p><button class="link" data-leave>Cancelar</button>`;
         if (v.status === "error") return `<p class="hint-text">No se pudo conectar.</p><button class="btn ghost" data-leave>Volver</button>`;
         const isHost = v.role === "host";
         const link = `${location.origin}${location.pathname}?sala=${v.room}`;

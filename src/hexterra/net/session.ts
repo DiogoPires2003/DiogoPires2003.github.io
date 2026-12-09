@@ -1,7 +1,7 @@
 // Sessions connect the UI to a game. One authority (GameHost) owns the state
 // and runs the bots; locally it lives in this tab, online it lives in the
-// host's tab and guests talk to it through the WebSocket relay of
-// portfolio-api, which only forwards messages and keeps the last snapshot.
+// host's tab and guests talk to it through the WebSocket relay (worker/),
+// which only forwards messages and keeps the last snapshot.
 
 // import type { DataConnection, Peer as PeerType } from "peerjs";
 import { botMove } from "../core/bot";
@@ -420,11 +420,12 @@ export class HostSession implements Session {
                 i = this.seats.findIndex((s) => s.name === msg.name && !s.online && s.peer !== "host");
                 if (i < 0) i = this.seats.findIndex((s) => s.name === msg.name && s.peer !== "host");
                 if (i < 0) return this.sendTo(from, { t: "full" });
-                this.seats[i] = { ...this.seats[i], peer: from, online: true, kind: "human" };
+                // A new array each time: the lobby only redraws when `seats` changes identity.
+                this.seats = this.seats.map((s, j) => (j === i ? { ...s, peer: from, online: true, kind: "human" } : s));
                 this.host.state.players[i].kind = "human";
             } else {
                 if (this.seats.length >= 4) return this.sendTo(from, { t: "full" });
-                this.seats.push({ name: msg.name.slice(0, 18) || "Invitado", kind: "human", peer: from, online: true });
+                this.seats = [...this.seats, { name: msg.name.slice(0, 18) || "Invitado", kind: "human", peer: from, online: true }];
             }
             this.broadcast();
         } else if (msg.t === "act") {
@@ -438,10 +439,10 @@ export class HostSession implements Session {
         const i = this.seats.findIndex((s) => s.peer === peerId);
         if (i < 0) return;
         if (this.host.state) {
-            this.seats[i] = { ...this.seats[i], online: false };
+            this.seats = this.seats.map((s, j) => (j === i ? { ...s, online: false } : s));
             this.host.handOver(i);
         } else {
-            this.seats.splice(i, 1);
+            this.seats = this.seats.filter((_, j) => j !== i);
             this.broadcast();
         }
     }
