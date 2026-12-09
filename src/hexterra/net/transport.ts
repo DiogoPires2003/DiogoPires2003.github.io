@@ -1,12 +1,11 @@
-export const API_URL: string = import.meta.env.PUBLIC_API_URL ?? "http://localhost:8080";
+/**
+ * The relay runs on the same Worker as the site. PUBLIC_RELAY_URL overrides it,
+ * e.g. to point `astro dev` at `wrangler dev` (http://localhost:8787).
+ */
+const RELAY_URL: string | undefined = import.meta.env.PUBLIC_RELAY_URL || undefined;
 
-export function relayUrl(api = API_URL) {
+export function relayUrl(api = RELAY_URL ?? location.origin) {
     return api.replace(/^http/, "ws").replace(/\/$/, "") + "/ws/hexterra";
-}
-
-/** Wakes the backend up (Render Free sleeps after 15 minutes). */
-export function wakeBackend(api = API_URL) {
-    fetch(api.replace(/\/$/, "") + "/healthz").catch(() => {});
 }
 
 export type RelayError = "NO_ROOM" | "FULL" | "BAD_TOKEN" | "BAD_MESSAGE";

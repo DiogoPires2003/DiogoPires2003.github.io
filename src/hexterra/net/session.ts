@@ -1,7 +1,7 @@
 // Sessions connect the UI to a game. One authority (GameHost) owns the state
 // and runs the bots; locally it lives in this tab, online it lives in the
-// host's tab and guests talk to it through the WebSocket relay of
-// portfolio-api, which only forwards messages and keeps the last snapshot.
+// host's tab and guests talk to it through the WebSocket relay (worker/),
+// which only forwards messages and keeps the last snapshot.
 
 // import type { DataConnection, Peer as PeerType } from "peerjs";
 import { botMove } from "../core/bot";

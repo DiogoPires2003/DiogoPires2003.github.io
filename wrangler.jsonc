@@ -1,0 +1,23 @@
+// Cloudflare Worker for diogo-pires.dev: the Astro build in dist/ as static
+// assets, plus the Hexterra relay (worker/index.ts) at /ws/hexterra.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [{ "pattern": "diogo-pires.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/ws/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "RELAY", "class_name": "HexterraRelay" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HexterraRelay"] }],
+  "observability": { "enabled": true }
+}

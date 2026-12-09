@@ -14,7 +14,6 @@ import {
 import { randomSeed } from "./core/rng";
 import { RESOURCE_PITCH, Sound } from "./audio/sound";
 import { GuestSession, HostSession, LocalSession, normaliseRoomCode, savedHostToken, type Session, type View } from "./net/session";
-import { wakeBackend } from "./net/transport";
 import { prefersReducedMotion } from "./render/anim";
 import { loadAssets } from "./render/assets";
 import { BoardView, COAST_RADIUS, ISLAND_CENTERS, ISLAND_EXTENT } from "./render/boardView";
@@ -38,7 +37,6 @@ function seedFromUrl(): number {
 const planetName = (seed: number) => `${PLANET_NAMES[seed % PLANET_NAMES.length]} ${(seed % 900) + 100}`;
 
 export async function startHexterra(root: HTMLElement) {
-    wakeBackend();
     const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
     const canvas = $<HTMLCanvasElement>("canvas")!;
     const bootBar = $("[data-boot-progress]");
