@@ -2,7 +2,7 @@
 
 Personal portfolio site for Diogo Pires, Software Engineering student and
 full-stack developer. Built with [Astro](https://astro.build) and deployed
-on GitHub Pages at [diogopires2003.github.io](https://diogopires2003.github.io).
+on Cloudflare Pages at [diogo-pires.dev](https://diogo-pires.dev).
 
 ## Features
 
@@ -83,8 +83,8 @@ The site reads the backend URL from `PUBLIC_API_URL`:
 
 - Local: create a `.env` file with `PUBLIC_API_URL=http://localhost:8080` (see
   `.env.example`) and run `portfolio-api` locally.
-- Production: set in the `env:` of the build step in
-  `.github/workflows/deploy.yml`, pointing at the Render service.
+- Production: set as an environment variable of the Cloudflare Pages project
+  (`https://portfolio-api-5py5.onrender.com`, the Render service).
 
 Render's free plan sleeps after 15 minutes without traffic and takes about a
 minute to wake up: `/hexterra/` pings `/healthz` on load to start waking it,
@@ -92,6 +92,12 @@ and the online lobby says so while it connects.
 
 ## Deployment
 
-Pushing to `main` triggers the `Deploy to GitHub Pages` GitHub Actions
-workflow (`.github/workflows/`), which builds the site with Astro and
-publishes `./dist` to GitHub Pages automatically.
+Cloudflare Pages builds and publishes the site on every push to `main`
+(Git integration: build command `npm run build`, output `dist`, Node from
+`.node-version`, and `PUBLIC_API_URL` set in the project's environment
+variables). Pull requests get preview URLs.
+
+The `CI and GitHub Pages redirect` workflow (`.github/workflows/deploy.yml`)
+runs the tests and build on every push and pull request, and on `main` it
+publishes `redirect/` to GitHub Pages so `diogopires2003.github.io/<path>`
+redirects to `diogo-pires.dev/<path>`.
