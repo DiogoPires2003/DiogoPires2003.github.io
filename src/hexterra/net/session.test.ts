@@ -44,9 +44,12 @@ describe("online sessions over the relay", () => {
         expect(view()).toMatchObject({ status: "lobby", room: "ABCDE" });
         expect(store.get("hexterra:host:ABCDE")).toBe("secret");
 
+        const lobbySeats = view().seats;
         ws.push({ t: "guestJoined", id: "g1" });
         ws.push({ t: "fromGuest", from: "g1", data: { t: "hello", name: "Ana" } });
         expect(view().seats.map((s) => s.name)).toEqual(["Diogo", "Ana"]);
+        // The lobby redraws only when `seats` is a new array.
+        expect(view().seats).not.toBe(lobbySeats);
         expect(ws.last()).toMatchObject({ t: "toGuest", to: "g1", data: { t: "lobby", you: 1 } });
 
         host.start(7);
